@@ -7,6 +7,9 @@ import { MenuProvider } from "@/context/MenuProvider";
 import { OrderProvider } from "@/context/OrderProvider";
 import PosBilling from "@/pages/PosBilling";
 import Checkout from "@/pages/Checkout";
+import Inventory from "@/pages/Inventory";
+import { InventoryProvider } from "@/context/InventoryProvider";
+import GlobalToastContainer from "@/components/ui/GlobalToastContainer";
 
 function ComingSoon({ title }) {
   return (
@@ -19,7 +22,8 @@ function ComingSoon({ title }) {
 export default function AppRoutes() {
   return (
     <MenuProvider>
-      <OrderProvider>
+    <InventoryProvider>
+    <OrderProvider>
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<DashboardLayout />}>
@@ -29,7 +33,7 @@ export default function AppRoutes() {
           <Route path="checkout" element={<Checkout/>}/>
           <Route path="orders" element={<Orders/>} />
           <Route path="menu" element={<MenuManagement/>} />
-          <Route path="inventory" element={<ComingSoon title="Inventory" />} />
+          <Route path="inventory" element={<Inventory/>} />
           <Route path="expenses" element={<ComingSoon title="Expenses" />} />
           <Route path="reports" element={<ComingSoon title="Reports" />} />
           <Route path="bill-history" element={<ComingSoon title="Bill History" />} />
@@ -38,7 +42,9 @@ export default function AppRoutes() {
         </Route>
       </Routes>
     </BrowserRouter>
+    <GlobalToastContainer/>
     </OrderProvider>
+    </InventoryProvider>
     </MenuProvider>
   );
 }

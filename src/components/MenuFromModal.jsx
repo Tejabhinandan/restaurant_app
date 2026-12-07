@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { menuCategories } from "../data/mockMenu";
+import RecipeBuilder from "./RecipeBuilder";
 
 const editableCategories = menuCategories.filter((c) => c !== "All");
 
@@ -11,10 +12,15 @@ const defaultFormState = {
   taxRate: 5,
   isVeg: true,
   isAvailable: true,
+  recipe: [],
 };
 
 export default function MenuFormModal({ isOpen, onClose, onSave, editingItem }) {
-  const [formData, setFormData] = useState(editingItem || defaultFormState);
+  const [formData, setFormData] = useState(() =>
+    editingItem
+      ? { ...defaultFormState, ...editingItem, recipe: editingItem.recipe || [] }
+      : defaultFormState
+  );
 
   if (!isOpen) return null;
 
@@ -27,7 +33,7 @@ export default function MenuFormModal({ isOpen, onClose, onSave, editingItem }) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#161210] p-6 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-[#161210] p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <h2 className="text-lg font-bold text-stone-100">
             {editingItem ? "Edit Menu Item" : "Add New Menu Item"}
@@ -146,6 +152,14 @@ export default function MenuFormModal({ isOpen, onClose, onSave, editingItem }) 
               </button>
             </div>
           </div>
+
+          {/* Optional Kitchen Recipe Builder (kg/g, L/ml, pcs) */}
+          <RecipeBuilder
+            recipe={formData.recipe}
+            onChange={(updatedRecipe) =>
+              setFormData((prev) => ({ ...prev, recipe: updatedRecipe }))
+            }
+          />
 
           <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
             <button
