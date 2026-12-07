@@ -2,8 +2,38 @@ import express from "express";
 import Order from "../models/Order.js";
 import MenuItems from "../models/MenuItems.js";
 import InventoryItem from "../models/InventoryItem.js";
+import Counter from "../models/Counter.js";
 
 const router = express.Router();
+
+const getNextOrderId = async () => {
+  const orderCount = await Order.countDocuments();
+
+  if (orderCount === 0) {
+    // Database has 0 orders -> reset counter back to 1000 so next order is #RP-1001
+    await Counter.findByIdAndUpdate(
+      "orderId",
+      { $set: { seq: 1000 } },
+      { upsert: true }
+    );
+  } else {
+    // Ensure counter exists starting at 1000 if not already present
+    await Counter.updateOne(
+      { _id: "orderId" },
+      { $setOnInsert: { seq: 1000 } },
+      { upsert: true }
+    );
+  }
+
+  const counter = await Counter.findByIdAndUpdate(
+    "orderId",
+    { $inc: { seq: 1 } },
+    { new: true }
+  );
+
+  return `#RP-${counter.seq}`;
+};
+
 const formatLineItems = (items = []) =>
   items.map((item) => ({
     menuItemId: item._id?.length === 24 ? item._id : item.menuItemId || undefined,
@@ -24,8 +54,10 @@ router.get("/",async (req,res) => {
 
 router.post("/", async (req, res) => {
   try {
+    const nextId = await getNextOrderId();
     const orderPayload = {
       ...req.body,
+      id: nextId,
       lineItems: formatLineItems(req.body.lineItems),
     };
 
@@ -106,5 +138,7 @@ router.patch("/:id/status", async (req, res) => {
     res.status(400).json({ message: err.message });
   }
 });
+
+
 
 export default router;
