@@ -27,21 +27,31 @@ const handleResumeOrder =(order)=>{
   navigate("/pos")
 };
 
-const filteredAndSortedOrders= useMemo(()=>{
-    return orders?.filter((order)=>{
-        const matchesStatus = selectedStatus === "All" || order?.status === selectedStatus;
-        const matchesQuery = order?.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        order?.customer.toLowerCase().includes(searchQuery?.toLowerCase()) ||
-        order?.table.toLowerCase().includes(searchQuery?.toLowerCase());
-        return matchesStatus && matchesQuery;
-    }).sort((a,b)=>{
-        const dir = sortConfig.direction ==="asc" ? 1 : -1;
-        if(sortConfig.key === "amount"){
-            return (a?.amount -b?.amount) *dir
-        }
-        return a[sortConfig.key].localeCompare(b[sortConfig.key]) * dir
+const filteredAndSortedOrders = useMemo(() => {
+  const query = (searchQuery || "").toLowerCase();
+
+  return (orders || [])
+    .filter((order) => {
+      const matchesStatus =
+        selectedStatus === "All" || order?.status === selectedStatus;
+
+      const matchesQuery =
+        (order?.id || "").toLowerCase().includes(query) ||
+        (order?.customer || "").toLowerCase().includes(query) ||
+        (order?.table || "").toLowerCase().includes(query);
+
+      return matchesStatus && matchesQuery;
     })
-},[ orders,selectedStatus,searchQuery,sortConfig ])
+    .sort((a, b) => {
+      const dir = sortConfig.direction === "asc" ? 1 : -1;
+      if (sortConfig.key === "amount") {
+        return ((a?.amount || 0) - (b?.amount || 0)) * dir;
+      }
+      const valA = String(a?.[sortConfig.key] || "");
+      const valB = String(b?.[sortConfig.key] || "");
+      return valA.localeCompare(valB) * dir;
+    });
+}, [orders, selectedStatus, searchQuery, sortConfig]);
 
 const columns = [
     {
@@ -87,7 +97,7 @@ const columns = [
       ),
       render: (row) => (
         <span className="font-semibold tabular-nums text-stone-100">
-          ₹{row.amount.toLocaleString("en-IN")}
+          ₹{(Number(row?.amount) || 0).toLocaleString("en-IN")}
         </span>
       ),
     },
@@ -191,7 +201,7 @@ const columns = [
 
       {/* Orders Data Table */}
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#161210]">
-        <DataTable columns={columns} data={filteredAndSortedOrders} />
+        <DataTable key={`${selectedStatus}-${searchQuery}`} columns={columns} data={filteredAndSortedOrders} />
       </div>
     </div>
   )

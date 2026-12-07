@@ -13,8 +13,8 @@ export function MenuProvider({ children }) {
     try {
       let { data } = await api.get("/menu")
       if(Array.isArray(data) && data?.length === 0){
-        const sedData = await api.post("/menu/seed");
-        data = sedData
+        const {data: seededData } = await api.post("/menu/seed");
+        data = seededData
       }
       setMenuItems(Array.isArray(data)? data :[])
     }catch(err){
@@ -30,36 +30,77 @@ export function MenuProvider({ children }) {
 
 
   const addMenuItem = async (newItem) => {
-    const {data: created } = await api.post("/menu", {
-      ...newItem,
-      price: Number(newItem?.price),
-      taxRate: Number(newItem.taxRate || 5)
-    })
-    setMenuItems((prev) => [created, ...prev]);
+    try {
+      const { data: created } = await api.post("/menu", {
+        ...newItem,
+        price: Number(newItem?.price),
+        taxRate: Number(newItem?.taxRate ?? 5),
+        recipe: newItem?.recipe || [],
+      });
+      setMenuItems((prev) => [created, ...prev]);
+      return created;
+    } catch (err) {
+      console.error("Failed to add menu item:", err.response?.data || err.message);
+      throw err;
+    }
   };
 
   const updateMenuItem = async (id, updatedFields) => {
-    const { data: updated } = await api.put(`/menu/${id}`, {
-      ...updatedFields,
-      price: Number(updatedFields.price),
-      taxRate: Number(updatedFields.taxRate || 5),
-    });
+    try {
+      const { data: updated } = await api.put(`/menu/${id}`, {
+        ...updatedFields,
+        price: Number(updatedFields.price),
+        taxRate: Number(updatedFields.taxRate ?? 5),
+        recipe: updatedFields.recipe || [],
+      });
+      setMenuItems((prev) =>
+        prev.map((item) => (item._id === id ? updated : item))
+      );
+      return updated;
+    } catch (err) {
+      console.error("Failed to update menu item:", err.response?.data || err.message);
+      throw err;
+    }
+  };
+
+  const toggleAvailability = async (id) => {
+    try {
+      const { data: updated } = await api.patch(`/menu/${id}/availability`);
+      setMenuItems((prev) =>
+        prev.map((item) => (item._id === id ? updated : item))
+      );
+    } catch (err) {
+      console.error("Failed to toggle availability:", err.response?.data || err.message);
+    }
+  };
+
+  const deleteMenuItem = async (id) => {
+    try {
+      await api.delete(`/menu/${id}`);
+      setMenuItems((prev) => prev.filter((item) => item._id !== id));
+    } catch (err) {
+      console.error("Failed to delete menu item:", err.response?.data || err.message);
+    }
+  };
+  const refreshMenu = async () => {
+    try {
+      const { data } = await api.get("/menu");
+      setMenuItems(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Failed to refresh menu:", err);
+    }
+  };
+
+  const markDishesSoldOut = (soldOutIds = []) => {
+    if (!soldOutIds.length) return;
+    const idSet = new Set(soldOutIds.map(String));
     setMenuItems((prev) =>
-      prev.map((item) => (item._id === id ? updated : item))
+      prev.map((item) =>
+        idSet.has(String(item._id)) ? { ...item, isAvailable: false } : item
+      )
     );
   };
 
- const toggleAvailability = async (id) => {
-    const { data: updated } = await api.patch(`/menu/${id}/availability`);
-    setMenuItems((prev) =>
-      prev.map((item) => (item._id === id ? updated : item))
-    );
-  };
-
- const deleteMenuItem = async (id) => {
-    await api.delete(`/menu/${id}`);
-    setMenuItems((prev) => prev.filter((item) => item._id !== id));
-  };
   return (
     <MenuContext.Provider
       value={{
@@ -69,6 +110,8 @@ export function MenuProvider({ children }) {
         updateMenuItem,
         toggleAvailability,
         deleteMenuItem,
+        refreshMenu,
+        markDishesSoldOut
       }}
     >
       {children}
