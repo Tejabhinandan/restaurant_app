@@ -5,7 +5,8 @@ import process from "node:process";
 import { connectDB } from "./config/db.js";
 import menuRoutes from "./routes/MenuRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
-import inventoryRoutes from "./routes/inventoryRoutes.js"
+import inventoryRoutes from "./routes/inventoryRoutes.js";
+import expenseRoutes from "./routes/expenseRoutes.js";
 
 
 dotenv.config();
@@ -28,6 +29,7 @@ app.get("/api/health",(req, res)=>{
 app.use("/api/menu", menuRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/inventory", inventoryRoutes);
+app.use("/api/expenses", expenseRoutes);
 
 const PORT= process.env.PORT || 5000;
 app.listen(PORT,()=>{

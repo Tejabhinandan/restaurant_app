@@ -10,6 +10,7 @@ import Checkout from "@/pages/Checkout";
 import Inventory from "@/pages/Inventory";
 import { InventoryProvider } from "@/context/InventoryProvider";
 import GlobalToastContainer from "@/components/ui/GlobalToastContainer";
+import Expenses from "@/pages/Expense";
 
 function ComingSoon({ title }) {
   return (
@@ -34,7 +35,7 @@ export default function AppRoutes() {
           <Route path="orders" element={<Orders/>} />
           <Route path="menu" element={<MenuManagement/>} />
           <Route path="inventory" element={<Inventory/>} />
-          <Route path="expenses" element={<ComingSoon title="Expenses" />} />
+          <Route path="expenses" element={<Expenses/>} />
           <Route path="reports" element={<ComingSoon title="Reports" />} />
           <Route path="bill-history" element={<ComingSoon title="Bill History" />} />
           <Route path="daily-closing" element={<ComingSoon title="Daily Closing" />} />
