@@ -71,16 +71,7 @@ router.post("/seed", async (req, res) => {
       return res.json({ message: "Menu already seeded", count });
     }
 
-    const starterMenu = [
-      { name: "Paneer Tikka Masala", category: "Mains", price: 280, taxRate: 5, isVeg: true, isAvailable: true },
-      { name: "Hyderabadi Chicken Biryani", category: "Mains", price: 320, taxRate: 5, isVeg: false, isAvailable: true },
-      { name: "Crispy Chicken Strips", category: "Starters", price: 220, taxRate: 5, isVeg: false, isAvailable: true },
-      { name: "Paneer Kathi Roll", category: "Rolls", price: 150, taxRate: 5, isVeg: true, isAvailable: true },
-      { name: "Double Chicken Egg Roll", category: "Rolls", price: 180, taxRate: 5, isVeg: false, isAvailable: true },
-      { name: "Butter Naan", category: "Breads", price: 55, taxRate: 5, isVeg: true, isAvailable: true },
-      { name: "Mango Lassi", category: "Beverages", price: 120, taxRate: 5, isVeg: true, isAvailable: true },
-      { name: "Gulab Jamun (2 Pcs)", category: "Desserts", price: 90, taxRate: 5, isVeg: true, isAvailable: false },
-    ];
+    const starterMenu = [];
 
     const inserted = await MenuItems.insertMany(starterMenu);
     res.status(201).json(inserted);
