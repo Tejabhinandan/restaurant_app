@@ -1,9 +1,12 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { InventoryContext } from "./InventoryContext";
 import api from "@/api/axiosClient";
 
 export function InventoryProvider({ children }) {
   const [inventoryItems, setInventoryItems] = useState([]);
+  const [logs, setLogs] = useState([]);
+  const [monthUsageValue, setMonthUsageValue] = useState(0);
+  const [monthWastageValue, setMonthWastageValue] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const fetchInventory = useCallback(async () => {
@@ -17,64 +20,68 @@ export function InventoryProvider({ children }) {
     }
   }, []);
 
+  const fetchLogs = useCallback(async () => {
+    try {
+      const { data } = await api.get("/inventory/logs");
+      setLogs(data.logs || []);
+      setMonthUsageValue(data.monthUsageValue || 0);
+      setMonthWastageValue(data.monthWastageValue || 0);
+    } catch (err) {
+      console.error("Failed to fetch inventory logs:", err);
+    }
+  }, []);
+
   useEffect(() => {
     fetchInventory();
-  }, [fetchInventory]);
+    fetchLogs();
+  }, [fetchInventory, fetchLogs]);
 
-  const addInventoryItem = async (newItem) => {
-    try {
-      const { data: created } = await api.post("/inventory", newItem);
-      setInventoryItems((prev) => [...prev, created]);
-      return created;
-    } catch (err) {
-      console.error("Failed to add inventory item:", err.response?.data || err.message);
-      throw err;
-    }
+  const addInventoryItem = async (payload) => {
+    const { data: created } = await api.post("/inventory", payload);
+    setInventoryItems((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
+    fetchLogs();
+    return created;
   };
 
-  const adjustStock = async (id, deltaBaseUnits = 0, minStockBaseUnits) => {
-    try {
+  const adjustStock = async (id, deltaBaseUnits = 0, minStockBaseUnits, costPerBaseUnit, reference) => {
+    const payload = { delta: deltaBaseUnits, reference };
+    if (minStockBaseUnits !== undefined) payload.minStock = minStockBaseUnits;
+    if (costPerBaseUnit !== undefined) payload.costPerBaseUnit = costPerBaseUnit;
 
-        const payload = {delta: deltaBaseUnits}
-        if(minStockBaseUnits !==undefined){
-            payload.minStock = minStockBaseUnits
-        }
-      const { data: updated } = await api.patch(`/inventory/${id}/adjust`, payload);
-      setInventoryItems((prev) =>
-        prev.map((item) => (item._id === id ? updated : item))
-      );
-      return updated;
-    } catch (err) {
-      console.error("Failed to adjust stock:", err.response?.data || err.message);
-      throw err;
-    }
+    const { data: updated } = await api.patch(`/inventory/${id}/adjust`, payload);
+    setInventoryItems((prev) => prev.map((item) => (item._id === id ? updated : item)));
+    fetchLogs();
+    return updated;
+  };
+
+  const logWastage = async (id, qtyBaseUnits, reason) => {
+    const { data: updated } = await api.post(`/inventory/${id}/wastage`, {
+      qty: qtyBaseUnits,
+      reason,
+    });
+    setInventoryItems((prev) => prev.map((item) => (item._id === id ? updated : item)));
+    fetchLogs();
+    return updated;
   };
 
   const deleteInventoryItem = async (id) => {
-    try {
-      await api.delete(`/inventory/${id}`);
-      setInventoryItems((prev) => prev.filter((item) => item._id !== id));
-    } catch (err) {
-      console.error("Failed to delete inventory item:", err.response?.data || err.message);
-      throw err;
-    }
+    await api.delete(`/inventory/${id}`);
+    setInventoryItems((prev) => prev.filter((item) => item._id !== id));
   };
-
-  // Live low-stock list (powers Inventory badges + Header notification bell)
-  const lowStockItems = useMemo(
-    () => inventoryItems.filter((item) => item.currentStock <= item.minStock),
-    [inventoryItems]
-  );
 
   return (
     <InventoryContext.Provider
       value={{
         inventoryItems,
-        lowStockItems,
+        logs,
+        monthUsageValue,
+        monthWastageValue,
         loading,
         fetchInventory,
+        fetchLogs,
         addInventoryItem,
         adjustStock,
+        logWastage,
         deleteInventoryItem,
       }}
     >
