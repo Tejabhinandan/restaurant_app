@@ -1,4 +1,4 @@
-import { BarChart2, Box, CalendarCheck, ClipboardList, History, LayoutGrid, Monitor, Settings, Utensils, Wallet } from "lucide-react";
+import { BarChart2, Box, CalendarCheck, ClipboardList, FileText, History, LayoutGrid, Monitor, Settings, Utensils, Wallet } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 function Sidebar() {
@@ -11,6 +11,7 @@ function Sidebar() {
   { name: "Inventory", path: "/inventory", icon: Box },
   { name: "Expenses", path: "/expenses", icon: Wallet },
   { name: "Reports", path: "/reports", icon: BarChart2 },
+  { name: "Sales & Profit", path: "/sales-profit", icon: FileText},
   { name: "Bill History", path: "/bill-history", icon: History },
   { name: "Daily Closing", path: "/daily-closing", icon: CalendarCheck },
   { name: "Settings", path: "/settings", icon: Settings },

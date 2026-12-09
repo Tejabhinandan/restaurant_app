@@ -18,7 +18,7 @@ const PAYMENT_MODES = ["Cash", "UPI", "Card", "Bank Transfer"];
 export default function Expenses() {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [dateFilter, setDateFilter] = useState("today"); // "today" | "week" | "month" | "all"
+  const [dateFilter, setDateFilter] = useState("today");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Add / Edit Modal State
@@ -47,7 +47,7 @@ export default function Expenses() {
     fetchExpenses();
   }, [fetchExpenses]);
 
-  // Formatted today label for dropdown (e.g., "Today, 08 Dec 2026")
+  // Formatted today label for dropdown
   const todayLabel = useMemo(() => {
     const formatted = new Date().toLocaleDateString("en-GB", {
       day: "2-digit",
@@ -90,7 +90,7 @@ export default function Expenses() {
     });
   }, [expenses, dateFilter, searchQuery]);
 
-  // 3 KPI Cards: Total expenses, Entries, Largest category
+  // 4 KPI Cards
   const kpis = useMemo(() => {
   const now = new Date();
   const todayStr = now.toDateString();
