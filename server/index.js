@@ -7,6 +7,8 @@ import menuRoutes from "./routes/MenuRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import inventoryRoutes from "./routes/inventoryRoutes.js";
 import expenseRoutes from "./routes/expenseRoutes.js";
+import analysticsRoutes from "./routes/analyticsRoutes.js"
+import settingsRoutes from "./routes/settingsRoutes.js"
 
 
 dotenv.config();
@@ -30,6 +32,8 @@ app.use("/api/menu", menuRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/analytics", analysticsRoutes);
+app.use("/api/setings", settingsRoutes);
 
 const PORT= process.env.PORT || 5000;
 app.listen(PORT,()=>{

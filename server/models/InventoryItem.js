@@ -22,4 +22,4 @@ const inventoryItemSchema = new mongoose.Schema(
     {timestamps:true}
 );
 
-export default mongoose.model("inventoryItem", inventoryItemSchema)
+export default mongoose.model("InventoryItem", inventoryItemSchema)

@@ -11,6 +11,11 @@ import Inventory from "@/pages/Inventory";
 import { InventoryProvider } from "@/context/InventoryProvider";
 import GlobalToastContainer from "@/components/ui/GlobalToastContainer";
 import Expenses from "@/pages/Expense";
+import DailyClosing from "@/pages/DailyClosing";
+import Reports from "@/pages/Reports";
+import SalesProfit from "@/pages/SalesProfit";
+import BillHistory from "@/pages/BillingHistory";
+import Settings from "@/pages/Settings";
 
 function ComingSoon({ title }) {
   return (
@@ -36,10 +41,11 @@ export default function AppRoutes() {
           <Route path="menu" element={<MenuManagement/>} />
           <Route path="inventory" element={<Inventory/>} />
           <Route path="expenses" element={<Expenses/>} />
-          <Route path="reports" element={<ComingSoon title="Reports" />} />
-          <Route path="bill-history" element={<ComingSoon title="Bill History" />} />
-          <Route path="daily-closing" element={<ComingSoon title="Daily Closing" />} />
-          <Route path="settings" element={<ComingSoon title="Settings" />} />
+          <Route path="reports" element={<Reports/>} />
+          <Route path="sales-profit" element={<SalesProfit/>}/>
+          <Route path="bill-history" element={<BillHistory/>} />
+          <Route path="daily-closing" element={<DailyClosing/>} />
+          <Route path="settings" element={<Settings/>} />
         </Route>
       </Routes>
     </BrowserRouter>
